@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Script Load Test</title>
+</head>
+<body>
+    <h1>Testing Script Loading</h1>
+    <div id="status"></div>
+
+    <script>
+        const statusDiv = document.getElementById('status');
+        const scripts = [
+            '../lib/littlejs.trimmed.js',
+            '../js/DEFS.js',
+            '../js/GLOBAL.js',
+            '../js/main.js'
+        ];
+
+        let loadedCount = 0;
+
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = () => {
+                    loadedCount++;
+                    statusDiv.innerHTML += `✓ ${src} loaded<br>`;
+                    resolve();
+                };
+                script.onerror = () => {
+                    statusDiv.innerHTML += `✗ ${src} failed<br>`;
+                    reject();
+                };
+                document.head.appendChild(script);
+            });
+        }
+
+        async function testScripts() {
+            for (const script of scripts) {
+                try {
+                    await loadScript(script);
+                } catch (e) {
+                    break;
+                }
+            }
+            statusDiv.innerHTML += `Total scripts loaded: ${loadedCount}/${scripts.length}`;
+        }
+
+        testScripts();
+    </script>
+</body>
+</html>
